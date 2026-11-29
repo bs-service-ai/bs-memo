@@ -1,11 +1,13 @@
 // BSメモ サービスワーカー(オフラインで動かすための仕組み)
 // アプリを更新したときは VERSION の数字を上げてください。
-const VERSION = 'bs-memo-v1';
+const VERSION = 'bs-memo-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/ShipporiAntiqueB1.woff2', 'fonts/ZenKakuGothicNew-Medium.woff2', 'fonts/Cinzel-Bold.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png', 'icons/favicon-64.png'
+  'icons/apple-touch-icon.png', 'icons/favicon-64.png',
+  'rig/bg.webp', 'rig/fg.webp', 'rig/gA.webp', 'rig/gB.webp', 'rig/gC.webp', 'rig/gD.webp', 'rig/gE.webp', 'rig/gG.webp', 'rig/gL.webp',
+  'rig/steam0.webp', 'rig/steam1.webp', 'rig/steam2.webp'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
