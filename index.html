@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1612">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BSメモ">
+<title>BSメモ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/ShipporiAntiqueB1.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE: 蒸気機関の工房に据え付けられた真鍮の記録装置。重厚だが使いやすい
+   IDEA: 銅管・圧力計・歯車・リベット留めの鉄板。圧力計の針が同期の状態を示す(オリジナル)
+   PICTURE: 上部の配管と圧力計のバンド+真鍮の銘板、その下に真鍮枠のメモ札の一覧
+   COLOUR and TYPE: 焦げ茶の鉄板/真鍮/銅/緑青、文字は羊皮紙色。Cinzel(欧文)+しっぽりアンチック+Zen角ゴシック
+   LAYOUT: スマホ1列、iPad・PCは2〜3列の札。編集・詳細・設定は全画面(PCは中央680px) */
+@font-face{font-family:"Shippori Antique B1";font-weight:100 900;font-display:swap;src:url(fonts/ShipporiAntiqueB1.woff2) format("woff2")}
+@font-face{font-family:"Zen Kaku Gothic New";font-weight:100 900;font-display:swap;src:url(fonts/ZenKakuGothicNew-Medium.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:100 900;font-display:swap;src:url(fonts/Cinzel-Bold.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#1c1612;--plate:#2a211b;--plate2:#231b16;--ink:#efe3cc;--sub:#b9a78b;--line:#4a3a2c;--brass:#c99a46;--brass2:#e8c77d;--copper:#b8693d;--verd:#5fae9e;--warn:#d9603f;
+--jp:"Shippori Antique B1","Zen Kaku Gothic New",serif;--ui:"Zen Kaku Gothic New",system-ui,sans-serif;--lat:"Cinzel","Shippori Antique B1",serif;
+--brassbg:linear-gradient(180deg,#f0d593 0%,#c99a46 45%,#9a7130 100%);
+--rivets:radial-gradient(circle at 50% 40%,#e9cf93 0 1.5px,#8a6528 2.5px,transparent 3.4px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--ui);overflow-x:clip;-webkit-tap-highlight-color:transparent;
+background-image:radial-gradient(ellipse at 50% -10%,rgba(201,154,70,.10),transparent 60%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(0,0,0,.18) 119px 121px)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.narrow{max-width:680px}
+
+/* 上部の装置 */
+.rig{display:block;height:calc(118px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:#15100c;border-bottom:4px solid #0d0a08;box-shadow:0 2px 0 var(--line)}
+.rig svg{display:block;width:100%;height:100%}
+.gear{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+.gear.r{animation-direction:reverse;animation-duration:38s}
+body.syncing .gear{animation-duration:6s}body.syncing .gear.r{animation-duration:4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.top{display:flex;align-items:center;gap:12px;margin:-34px 0 6px;position:relative;z-index:2;flex-wrap:wrap}
+.plate{position:relative;padding:12px 26px 10px;border-radius:10px;background:var(--brassbg);color:#2a1c0e;box-shadow:0 6px 16px -6px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.25)}
+.plate::before{content:"";position:absolute;inset:5px;border:1px solid rgba(60,38,10,.45);border-radius:6px;pointer-events:none;
+background:var(--rivets) 0 0/9px 9px no-repeat,var(--rivets) 100% 0/9px 9px no-repeat,var(--rivets) 0 100%/9px 9px no-repeat,var(--rivets) 100% 100%/9px 9px no-repeat}
+.plate h1{margin:0;font:700 clamp(26px,5vw,34px)/1 var(--lat);letter-spacing:.06em;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.plate small{display:block;font:500 13px/1.5 var(--jp);margin-top:4px;color:#4a3214}
+.sp{flex:1}
+.chipbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:22px;border:1px solid var(--line);background:var(--plate);font-size:14px;white-space:nowrap}
+.chipbtn i{width:10px;height:10px;border-radius:50%;background:var(--sub);box-shadow:0 0 0 3px rgba(0,0,0,.3)}
+.chipbtn[data-s=ok] i{background:var(--verd)}.chipbtn[data-s=syncing] i{background:var(--brass2);animation:blink 1s infinite alternate}
+.chipbtn[data-s=need] i,.chipbtn[data-s=err] i{background:var(--warn)}
+@keyframes blink{to{opacity:.3}}
+.round{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--plate);display:grid;place-items:center;flex:none}
+.round svg{width:22px;height:22px;stroke:var(--brass2);fill:none;stroke-width:1.8;stroke-linecap:round}
+
+.search{position:relative;margin:12px 0 4px}
+.search input{width:100%;height:48px;border:1px solid var(--line);background:#15110d;border-radius:24px;padding:0 18px 0 46px;font-size:16px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.search input::placeholder{color:#7d6d57}
+.search svg{position:absolute;left:17px;top:15px;width:18px;height:18px;stroke:var(--brass);fill:none;stroke-width:2}
+.remind{display:flex;gap:10px;align-items:center;border:1px dashed var(--brass);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px;background:rgba(201,154,70,.06)}
+.remind span{flex:1}
+
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;padding:6px 0 130px}
+.mo{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:18px 2px 0;font:400 16px var(--jp);color:var(--brass2)}
+.mo::before,.mo::after{content:"";height:6px;border-radius:3px;background:linear-gradient(180deg,#d98a5a,#8e4724);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.mo::before{width:18px}.mo::after{flex:1}
+.card{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
+background:var(--rivets) 7px 7px/9px 9px no-repeat,var(--rivets) calc(100% - 7px) 7px/9px 9px no-repeat,var(--rivets) 7px calc(100% - 7px)/9px 9px no-repeat,var(--rivets) calc(100% - 7px) calc(100% - 7px)/9px 9px no-repeat,linear-gradient(180deg,#30261f,#251d17);
+box-shadow:inset 0 1px 0 rgba(255,225,170,.07),0 8px 18px -12px #000;animation:rise .35s ease both}
+.card:hover{border-color:var(--brass)}
+.card:active{transform:scale(.99)}
+.dial{width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2b221b,#120e0b 70%);border:3px solid var(--brass);box-shadow:0 0 0 1px #5a431d,inset 0 2px 6px #000}
+.dial b{font:700 22px/1 var(--lat);color:var(--brass2)}
+.dial small{font-size:11px;color:var(--sub);line-height:1.2;margin-top:2px;white-space:nowrap}
+.ttl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:400 19px/1.45 var(--jp)}
+.ttl.none{color:var(--sub)}
+.tm{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.ph{position:relative;width:60px;height:60px;border-radius:8px;padding:3px;background:linear-gradient(135deg,#e0975f,#8e4724)}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
+.ph i{position:absolute;right:-7px;bottom:-7px;min-width:24px;height:24px;border-radius:12px;background:var(--brassbg);color:#2a1c0e;font:700 13px/24px var(--lat);font-style:normal;text-align:center;border:2px solid var(--bg)}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:70px 20px;font:400 17px var(--jp)}
+.fab{position:fixed;right:max(22px,calc(50% - 540px),env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;border:0;display:grid;place-items:center;
+background:radial-gradient(circle at 35% 30%,#f7e2a8,#c99a46 52%,#7d5a22);box-shadow:0 0 0 4px #3a2c1c,0 0 0 5px #5a431d,0 12px 24px -6px #000;z-index:4}
+.fab svg{width:28px;height:28px;stroke:#2a1c0e;stroke-width:2.6;fill:none;stroke-linecap:round}
+
+/* 全画面シート */
+.view{position:fixed;inset:0;background:var(--bg);overflow-y:auto;display:none;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+.view.on{display:block;animation:slide .25s ease both}
+.bar{position:sticky;top:0;z-index:2;background:#15100c;border-bottom:3px solid #0d0a08;box-shadow:0 1px 0 var(--line);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:58px}
+.bar h2{margin:0;font:400 18px var(--jp);color:var(--brass2);text-align:center;white-space:nowrap}
+.tb{background:none;border:0;min-height:44px;padding:0 8px;font-size:16px;color:var(--sub);justify-self:start;white-space:nowrap}
+.tb.r{justify-self:end}
+.tb.go{justify-self:end;background:var(--brassbg);color:#2a1c0e;border-radius:22px;padding:0 20px;font-weight:700}
+.acts{justify-self:end;display:flex;gap:4px}
+.del{color:var(--warn)}
+.fld{margin:22px 0}
+.lb{display:flex;justify-content:space-between;align-items:baseline;font:400 14px var(--jp);color:var(--brass2);margin:0 2px 8px}
+.lb span+span{font:13px var(--ui);color:var(--sub)}
+.in{width:100%;border:1px solid var(--line);background:#15110d;border-radius:10px;padding:12px 14px;font-size:16px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+input.in{height:50px;padding-top:0;padding-bottom:0}
+#ttl{font:400 19px var(--jp)}
+textarea.in{min-height:160px;resize:vertical;line-height:1.75}
+.over{color:var(--warn)!important}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{position:relative;aspect-ratio:1;border-radius:10px;border:1px dashed var(--brass);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--brass2);cursor:pointer;overflow:hidden;background:rgba(201,154,70,.05)}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot span{font-size:28px;line-height:1}.slot small{font-size:13px}
+.slot.full{border:0;padding:3px;background:linear-gradient(135deg,#e0975f,#8e4724)}
+.slot.full img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.x{position:absolute;top:7px;right:7px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(15,10,6,.8);color:#fff;font-size:18px;line-height:1}
+.dt{font:700 15px var(--lat);color:var(--brass);margin:26px 0 6px;letter-spacing:.04em}
+.dtitle{font:400 clamp(24px,4vw,30px)/1.4 var(--jp);margin:0;padding-bottom:16px;overflow-wrap:anywhere;border-bottom:6px solid transparent;border-image:linear-gradient(90deg,#8e4724,#d98a5a,#8e4724) 1}
+.dbody{font-size:17px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0 24px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:60px}
+.gal button{border:0;padding:3px;border-radius:10px;aspect-ratio:1;background:linear-gradient(135deg,#e0975f,#8e4724)}
+.gal button:first-child{grid-column:1/-1;aspect-ratio:4/3}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}
+.set h3{font:400 19px var(--jp);color:var(--brass2);margin:28px 0 10px}
+.set p{margin:0 0 12px;color:var(--sub);font-size:15px}
+.big{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-height:58px;border:1px solid var(--line);background:var(--plate);border-radius:12px;padding:10px 16px;margin:0 0 10px;font-size:16px;text-align:left;cursor:pointer}
+.big:hover{border-color:var(--brass)}
+.big small{display:block;color:var(--sub);font-size:13px}
+.big.main{background:var(--brassbg);color:#2a1c0e;border-color:#9a7130}.big.main small{color:#4a3214}
+.big input{display:none}
+.stat{background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px}
+.stat div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.stat b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+details{background:var(--plate2);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin:10px 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);font-size:15px}
+.copy{display:flex;gap:8px;align-items:center;margin:6px 0 14px}
+.copy code{flex:1;background:#15110d;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.copy button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--plate);padding:0 12px;white-space:nowrap}
+.note{font-size:13px;color:var(--sub);text-align:center;margin:30px 0 40px}
+.lb-ov{position:fixed;inset:0;background:rgba(8,6,4,.95);z-index:20;display:none;place-items:center;padding:16px}
+.lb-ov.on{display:grid}.lb-ov img{max-width:100%;max-height:100%;border-radius:6px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none;place-items:center;padding:24px}
+.dlg.on{display:grid}
+.dlg div{background:var(--plate);border:1px solid var(--brass);border-radius:14px;padding:24px 22px 16px;max-width:380px;width:100%}
+.dlg p{margin:0 0 18px}
+.dlg nav{display:flex;justify-content:flex-end;gap:8px}
+.dlg button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:none;font-size:16px;color:var(--sub)}
+.dlg .ok{background:var(--brassbg);color:#2a1c0e;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d0a08;border:1px solid var(--brass);color:var(--ink);padding:10px 20px;border-radius:22px;font-size:15px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes slide{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:420px){.top{margin-top:-30px;gap:8px}.plate{padding:10px 16px 8px}.plate h1{font-size:24px}.chipbtn{padding:0 12px 0 10px;font-size:13px;gap:6px}.round{width:44px;height:44px}}
+@media(max-width:380px){.top{flex-wrap:nowrap;gap:6px}.plate{padding:9px 12px 7px}.plate h1{font-size:20px;letter-spacing:.03em}.chipbtn{padding:0 10px 0 9px;font-size:12px}}
+@media(min-width:900px){.rig{height:calc(150px + env(safe-area-inset-top))}.top{margin-top:-40px}}
+</style>
+</head>
+<body>
+
+<div class="rig" aria-hidden="true">
+<svg viewBox="0 0 1200 150" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a873"/><stop offset=".35" stop-color="#c0703f"/><stop offset="1" stop-color="#6e3419"/></linearGradient>
+    <linearGradient id="cuv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e3419"/><stop offset=".45" stop-color="#e09a68"/><stop offset="1" stop-color="#6e3419"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d995"/><stop offset=".5" stop-color="#c99a46"/><stop offset="1" stop-color="#6f4f1c"/></linearGradient>
+    <radialGradient id="face" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#f6ecd4"/><stop offset="1" stop-color="#cdbb95"/></radialGradient>
+    <path id="cog" d="M23.6 -4.5L29.8 -3.4L29.8 3.4L23.6 4.5L21.7 10.2L26.1 14.8L22.1 20.3L16.4 17.5L11.6 21.0L12.4 27.3L6.0 29.4L3.0 23.8L-3.0 23.8L-6.0 29.4L-12.4 27.3L-11.6 21.0L-16.4 17.5L-22.1 20.3L-26.1 14.8L-21.7 10.2L-23.6 4.5L-29.8 3.4L-29.8 -3.4L-23.6 -4.5L-21.7 -10.2L-26.1 -14.8L-22.1 -20.3L-16.4 -17.5L-11.6 -21.0L-12.4 -27.3L-6.0 -29.4L-3.0 -23.8L3.0 -23.8L6.0 -29.4L12.4 -27.3L11.6 -21.0L16.4 -17.5L22.1 -20.3L26.1 -14.8L21.7 -10.2Z"/>
+    <pattern id="rv" width="60" height="150" patternUnits="userSpaceOnUse"><circle cx="30" cy="10" r="3" fill="#3b2e24"/><circle cx="30" cy="9.3" r="1.6" fill="#5c4836"/></pattern>
+  </defs>
+  <rect width="1200" height="150" fill="#1a130f"/>
+  <rect width="1200" height="20" fill="url(#rv)"/>
+  <g class="gear"><use href="#cog" transform="translate(150 70) scale(2.3)" fill="#3a2c1f" stroke="#55402c" stroke-width=".6"/></g>
+  <g class="gear r"><use href="#cog" transform="translate(1030 40) scale(1.6)" fill="#3a2c1f" stroke="#55402c" stroke-width=".6"/></g>
+  <g class="gear"><use href="#cog" transform="translate(222 34) scale(1.1)" fill="url(#br)" stroke="#5a431d" stroke-width=".8"/><circle cx="222" cy="34" r="9" fill="#1a130f" stroke="#5a431d"/></g>
+  <g class="gear r"><use href="#cog" transform="translate(268 74) scale(.78)" fill="url(#br)" stroke="#5a431d" stroke-width=".8"/><circle cx="268" cy="74" r="6" fill="#1a130f" stroke="#5a431d"/></g>
+  <rect x="0" y="96" width="1200" height="22" fill="url(#cu)"/>
+  <rect x="0" y="96" width="1200" height="3" fill="#ffd2ad" opacity=".35"/>
+  <g fill="url(#br)" stroke="#5a431d"><rect x="330" y="90" width="16" height="34" rx="3"/><rect x="560" y="90" width="16" height="34" rx="3"/><rect x="880" y="90" width="16" height="34" rx="3"/><rect x="1120" y="90" width="16" height="34" rx="3"/></g>
+  <rect x="700" y="0" width="20" height="98" fill="url(#cuv)"/>
+  <rect x="694" y="40" width="32" height="12" rx="3" fill="url(#br)" stroke="#5a431d"/>
+  <g transform="translate(470 52)">
+    <circle r="26" fill="none" stroke="url(#br)" stroke-width="5"/>
+    <path d="M0-26V26M-26 0H26M-18-18L18 18M18-18L-18 18" stroke="url(#br)" stroke-width="3"/>
+    <circle r="7" fill="url(#br)" stroke="#5a431d"/>
+    <rect x="-5" y="26" width="10" height="44" fill="url(#cuv)"/>
+  </g>
+  <g transform="translate(800 58)">
+    <rect x="-7" y="30" width="14" height="40" fill="url(#cuv)"/>
+    <circle r="40" fill="url(#br)" stroke="#5a431d" stroke-width="2"/>
+    <circle r="33" fill="url(#face)"/>
+    <path d="M-23 16A28 28 0 1 1 23 16" fill="none" stroke="#3b2a18" stroke-width="1.2"/>
+    <path d="M10.4 11.6A15.6 15.6 0 0 0 15.5-3.5" fill="none" stroke="#5fae9e" stroke-width="5"/>
+    <path d="M-15.5-3.5A15.6 15.6 0 0 0-10.4 11.6" fill="none" stroke="#d9603f" stroke-width="5"/>
+    <g stroke="#3b2a18" stroke-width="1.4"><path d="M-22 16l-4 3M-28 1h-5M-21-17l-3-4M0-28v-5M21-17l3-4M28 1h5M22 16l4 3"/></g>
+    <g id="needle" transform="rotate(-120)"><path d="M0 3L-2 0 0-27 2 0z" fill="#7a1f12"/></g>
+    <circle r="4" fill="url(#br)" stroke="#5a431d"/>
+  </g>
+</svg>
+</div>
+
+<main class="wrap" id="home">
+  <div class="top">
+    <div class="plate"><h1>BS MEMO</h1><small>BSメモ<span id="count"></span></small></div>
+    <span class="sp"></span>
+    <button class="chipbtn" id="syncChip" data-s="off"><i></i><span id="syncTxt">同期オフ</span></button>
+    <button class="round" id="openSet" aria-label="設定・同期・バックアップ"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="表題・本文・日付で検索" aria-label="検索">
+  </div>
+  <div id="remind"></div>
+  <div id="items"></div>
+</main>
+<button class="fab" id="add" aria-label="新しいメモ"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<section class="view" id="edit" aria-label="メモの編集">
+  <div class="bar"><div class="wrap narrow">
+    <button class="tb" id="cancel">キャンセル</button>
+    <h2 id="etitle">新しいメモ</h2>
+    <button class="tb go" id="save">保存</button>
+  </div></div>
+  <div class="wrap narrow">
+    <div class="fld">
+      <label class="lb" for="dt"><span>日時</span></label>
+      <input class="in" type="datetime-local" id="dt">
+    </div>
+    <div class="fld">
+      <label class="lb" for="ttlIn"><span>表題</span><span id="tcnt">0 / 30</span></label>
+      <input class="in" type="text" id="ttlIn" maxlength="30" placeholder="30文字まで" enterkeyhint="next">
+    </div>
+    <div class="fld">
+      <label class="lb" for="body"><span>本文</span><span id="cnt">0 / 200</span></label>
+      <textarea class="in" id="body" maxlength="200" placeholder="200文字まで"></textarea>
+    </div>
+    <div class="fld" style="padding-bottom:60px">
+      <div class="lb"><span>写真(3枚まで)</span></div>
+      <div id="slots"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="detail" aria-label="メモの詳細">
+  <div class="bar"><div class="wrap narrow">
+    <button class="tb" id="back">‹ 一覧</button>
+    <span></span>
+    <span class="acts"><button class="tb" id="toEdit">編集</button><button class="tb del" id="remove">削除</button></span>
+  </div></div>
+  <div class="wrap narrow" id="dview"></div>
+</section>
+
+<section class="view" id="settings" aria-label="設定">
+  <div class="bar"><div class="wrap narrow">
+    <button class="tb" id="setBack">‹ 一覧</button>
+    <h2>設定</h2>
+    <span></span>
+  </div></div>
+  <div class="wrap narrow set">
+    <h3>Googleドライブ同期</h3>
+    <p>PC・スマホ・iPadで同じメモを使えます。メモはあなたのGoogleドライブの、このアプリ専用の見えない領域に保存されます。</p>
+    <div class="stat" id="syncStat"></div>
+    <div style="margin-top:12px" id="syncBtns"></div>
+    <details id="cfg">
+      <summary>接続の設定(最初の1回だけ)</summary>
+      <label class="lb" for="cid" style="margin-top:6px"><span>GoogleのクライアントID</span></label>
+      <input class="in" id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      <p style="margin-top:8px">Google Cloudの認証情報で、次のアドレスを「承認済みのリダイレクトURI」に登録してください。</p>
+      <div class="copy"><code id="ruri"></code><button id="copyUri">コピー</button></div>
+      <button class="big" id="saveCid">この設定を保存</button>
+    </details>
+
+    <h3>バックアップ</h3>
+    <p>同期とは別に、メモと写真をまとめて1つのファイルに保存できます。</p>
+    <button class="big" id="expDl">書き出す(ダウンロードに保存)<small>この端末の「ダウンロード」に保存されます</small></button>
+    <button class="big" id="expShare">書き出して送る・保存する<small>Googleドライブやメールなどを選べます</small></button>
+    <label class="big">バックアップから戻す<small>保存しておいたファイル(.json)を選びます</small><input type="file" id="impFile" accept=".json,application/json"></label>
+    <h3>この端末の状態</h3>
+    <div class="stat" id="stat"></div>
+    <p class="note">BSメモ ver 1.0</p>
+  </div>
+</section>
+
+<div class="lb-ov" id="lightbox"><img alt=""></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><p id="dmsg"></p><nav><button id="dno">やめる</button><button class="ok" id="dyes">OK</button></nav></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== 設定 ===== */
+const BUILT_IN_CLIENT_ID=''; // ← GoogleのクライアントIDをここに書くと、各端末での入力が不要になります
+const SCOPE='https://www.googleapis.com/auth/drive.appdata openid email';
+const API='https://www.googleapis.com/';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:'';
+const WD='日月火水木金土';
+let memos=[],db=null,cur=null,draft=null,meta={};
+
+/* ===== 端末内の保存(IndexedDB) ===== */
+const openDB=()=>new Promise(r=>{try{const q=indexedDB.open('bs-memo',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('memos',{keyPath:'id'});d.createObjectStore('meta')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const getAll=store=>new Promise(r=>{if(!db)return r([]);try{const t=db.transaction(store),os=t.objectStore(store);if(store==='meta'){const out={};const c=os.openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else r(out)};c.onerror=()=>r({})}else{const q=os.getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}}catch(e){r(store==='meta'?{}:[])}});
+const put=m=>new Promise(r=>{try{const t=db.transaction('memos','readwrite');t.objectStore('memos').put(m);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
+const setMeta=(k,v)=>{meta[k]=v;try{const s=db.transaction('meta','readwrite').objectStore('meta');v===undefined?s.delete(k):s.put(v,k)}catch(e){}};
+const persist=async()=>{try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(e){}};
+const live=()=>memos.filter(m=>!m.deleted);
+
+/* ===== 表示用 ===== */
+const two=n=>String(n).padStart(2,'0');
+const hm=d=>two(d.getHours())+':'+two(d.getMinutes());
+const ymd=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+const nowLocal=()=>{const d=new Date();return ymd(d)+'T'+hm(d)};
+const longDate=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]}) ${hm(d)}`;
+const shortStamp=t=>{const d=new Date(t);return ymd(d)===ymd(new Date())?hm(d):`${d.getMonth()+1}/${d.getDate()}`};
+
+/* ===== 画面切替(戻るボタン・Escキー対応) ===== */
+const render=id=>{for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id===id);$('#lightbox').classList.remove('on');$('#dlg').classList.remove('on');if(id==='settings')renderSettings();if(id==='edit')setTimeout(()=>{if(matchMedia('(hover:hover)').matches)$('#ttlIn').focus()},50)};
+const go=id=>{history.pushState({v:id},'');render(id)};
+addEventListener('popstate',e=>render(e.state&&e.state.v||null));
+const START_HASH=location.hash;
+history.replaceState({v:null},'',location.pathname);
+const viewOpen=()=>document.querySelector('.view.on');
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#dlg').classList.contains('on'))$('#dlg').classList.remove('on');else if($('#lightbox').classList.contains('on'))$('#lightbox').classList.remove('on');else if(viewOpen())history.back()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&$('#edit').classList.contains('on'))$('#save').click();
+});
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2000)};
+let onYes=null;
+const ask=(msg,ok,fn)=>{$('#dmsg').textContent=msg;$('#dyes').textContent=ok;onYes=fn;$('#dlg').classList.add('on')};
+$('#dno').addEventListener('click',()=>$('#dlg').classList.remove('on'));
+$('#dyes').addEventListener('click',()=>{$('#dlg').classList.remove('on');const f=onYes;onYes=null;f&&f()});
+
+/* ===== 一覧 ===== */
+function renderList(){
+  const q=$('#q').value.trim(),all=live();
+  const arr=all.filter(m=>!q||(m.body||'').includes(q)||(m.titleText||'').includes(q)||m.dt.includes(q)).sort((a,b)=>b.dt.localeCompare(a.dt)||b.updatedAt-a.updatedAt);
+  $('#count').textContent=' · '+all.length+' 件';
+  if(!arr.length){$('#items').innerHTML=`<p class="empty">${q?'該当するメモはありません':'まだメモがありません。<br>右下の＋から最初の一枚を。'}</p>`;return}
+  let mo='',h='';
+  arr.forEach((m,i)=>{
+    const d=new Date(m.dt),k=d.getFullYear()+'年 '+(d.getMonth()+1)+'月';
+    if(k!==mo){mo=k;h+=`<h2 class="mo">${k}</h2>`}
+    const p=m.photos.map(img).filter(Boolean);
+    h+=`<button class="card" data-id="${esc(m.id)}" style="animation-delay:${Math.min(i,10)*25}ms">
+      <span class="dial"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></span>
+      <span><span class="ttl${m.titleText?'':' none'}">${m.titleText?esc(m.titleText):'無題'}</span><span class="tm">${hm(d)}</span></span>
+      ${p.length?`<span class="ph"><img src="${p[0]}" alt="">${p.length>1?`<i>${p.length}</i>`:''}</span>`:'<span></span>'}
+    </button>`;
+  });
+  $('#items').innerHTML=h;
+}
+$('#items').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(c.dataset.id)});
+$('#q').addEventListener('input',renderList);
+function renderRemind(){
+  const el=$('#remind'),synced=meta.email&&meta.lastSync&&Date.now()-meta.lastSync<30*864e5,backed=meta.lastBackup&&Date.now()-meta.lastBackup<30*864e5;
+  if(!live().length||synced||backed){el.innerHTML='';return}
+  el.innerHTML=`<div class="remind"><span>Googleドライブ同期もバックアップもまだ(または30日以上前)です。</span><button class="tb go" id="remGo">設定</button></div>`;
+  $('#remGo').addEventListener('click',()=>go('settings'));
+}
+
+/* ===== 詳細 ===== */
+function fillDetail(){
+  const p=cur.photos.map(img).filter(Boolean);
+  $('#dview').innerHTML=`<p class="dt">${longDate(new Date(cur.dt))}</p>
+    <h1 class="dtitle">${cur.titleText?esc(cur.titleText):'無題'}</h1>
+    <p class="dbody">${esc(cur.body||'')}</p>
+    ${p.length?`<div class="gal">${p.map(u=>`<button aria-label="写真を拡大"><img src="${u}" alt=""></button>`).join('')}</div>`:''}`;
+}
+function openDetail(id){cur=memos.find(m=>m.id===id&&!m.deleted);if(!cur)return;fillDetail();go('detail')}
+$('#dview').addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b){$('#lightbox img').src=b.querySelector('img').src;$('#lightbox').classList.add('on')}});
+$('#lightbox').addEventListener('click',()=>$('#lightbox').classList.remove('on'));
+$('#back').addEventListener('click',()=>history.back());
+$('#toEdit').addEventListener('click',()=>openEdit(cur));
+$('#remove').addEventListener('click',()=>ask('このメモを削除しますか?同期している他の端末からも消えます。','削除する',async()=>{
+  Object.assign(cur,{deleted:true,titleText:'',body:'',photos:[],updatedAt:Date.now()});await put(cur);
+  renderList();renderRemind();history.back();toast('削除しました');soon();
+}));
+
+/* ===== 編集 ===== */
+function openEdit(m){
+  draft=m?{...m,photos:m.photos.slice()}:{id:null,dt:nowLocal(),titleText:'',body:'',photos:[]};
+  $('#etitle').textContent=m?'メモを編集':'新しいメモ';
+  $('#dt').value=draft.dt;$('#ttlIn').value=draft.titleText||'';$('#body').value=draft.body||'';cnt();tcnt();renderSlots();go('edit');
+}
+$('#add').addEventListener('click',()=>openEdit(null));
+$('#cancel').addEventListener('click',()=>history.back());
+$('#save').addEventListener('click',async()=>{
+  draft.dt=$('#dt').value||nowLocal();draft.titleText=$('#ttlIn').value.trim().slice(0,30);draft.body=$('#body').value.slice(0,200);
+  if(!draft.titleText&&!draft.body.trim()&&!draft.photos.length){toast('表題か本文を入れてください');return}
+  draft.updatedAt=Date.now();
+  const isNew=!draft.id;
+  if(isNew){draft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);memos.push(draft)}
+  else{const i=memos.findIndex(x=>x.id===draft.id);memos[i]=draft}
+  const ok=await put(draft);persist();
+  cur=draft;renderList();renderRemind();fillDetail();
+  if(isNew){history.replaceState({v:'detail'},'');render('detail')}else history.back();
+  toast(ok?'保存しました':'保存できませんでした(空き容量を確認してください)');soon();
+});
+const cnt=()=>{const n=[...$('#body').value].length;$('#cnt').textContent=n+' / 200';$('#cnt').classList.toggle('over',n>=200)};
+const tcnt=()=>{const n=[...$('#ttlIn').value].length;$('#tcnt').textContent=n+' / 30';$('#tcnt').classList.toggle('over',n>=30)};
+$('#body').addEventListener('input',cnt);$('#ttlIn').addEventListener('input',tcnt);
+
+/* 写真(長辺1280pxに縮小して保存) */
+function renderSlots(){
+  $('#slots').innerHTML=[0,1,2].map(i=>draft.photos[i]?`<div class="slot full"><img src="${img(draft.photos[i])}" alt=""><button type="button" class="x" data-rm="${i}" aria-label="写真を外す">×</button></div>`
+  :`<label class="slot"><input type="file" accept="image/*" ${i===draft.photos.length?'':'tabindex="-1"'} aria-label="写真を追加"><span>＋</span><small>写真</small></label>`).join('');
+}
+const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=u});
+$('#slots').addEventListener('change',async e=>{const fs=[...e.target.files||[]].slice(0,3-draft.photos.length);for(const f of fs){try{draft.photos.push(await shrink(f))}catch(err){toast('写真を読み込めませんでした')}}renderSlots()});
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){draft.photos.splice(+b.dataset.rm,1);renderSlots()}});
+
+/* ===== データの検査(読み込み・同期で受け取ったものは必ず通す) ===== */
+const okMemo=m=>m&&typeof m.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(m.id)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(m.dt||'');
+const clean=m=>({id:m.id,dt:m.dt,titleText:typeof m.titleText==='string'?m.titleText.slice(0,30):'',body:typeof m.body==='string'?m.body.slice(0,200):'',
+  photos:Array.isArray(m.photos)?m.photos.filter(img).slice(0,3):[],updatedAt:Number.isFinite(+m.updatedAt)&&+m.updatedAt>0?+m.updatedAt:Date.now(),...(m.deleted?{deleted:true}:{})});
+
+/* ===== Googleドライブ同期 ===== */
+const clientId=()=>(meta.clientId||BUILT_IN_CLIENT_ID||'').trim();
+const redirectUri=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const tokenOk=()=>meta.token&&meta.token.exp>Date.now();
+let syncing=false,timer=null;
+function setChip(s,txt){const c=$('#syncChip');c.dataset.s=s;$('#syncTxt').textContent=txt;document.body.classList.toggle('syncing',s==='syncing');
+  const deg={off:-120,need:-60,err:-60,syncing:0,ok:60,offline:-120}[s]??-120;$('#needle').setAttribute('transform',`rotate(${deg})`)}
+function chipState(){
+  if(syncing)return setChip('syncing','同期中…');
+  if(!clientId()||!meta.email&&!tokenOk())return setChip('off','同期オフ');
+  if(!navigator.onLine)return setChip('offline','オフライン');
+  if(meta.syncErr)return setChip('err','同期エラー');
+  if(!tokenOk())return setChip('need','タップで同期');
+  setChip('ok',meta.lastSync?'同期済 '+shortStamp(meta.lastSync):'接続済み');
+}
+function connect(silent){
+  if(!clientId()){toast('先にクライアントIDを設定してください');go('settings');$('#cfg').open=true;return}
+  if(!navigator.onLine){toast('ネットにつながっていません');return}
+  const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{localStorage.setItem('bsmemo-oauth',st)}catch(e){}
+  const p=new URLSearchParams({client_id:clientId(),redirect_uri:redirectUri(),response_type:'token',scope:SCOPE,include_granted_scopes:'true',state:st});
+  if(silent&&meta.email){p.set('prompt','none');p.set('login_hint',meta.email)}else p.set('prompt','select_account');
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p;
+}
+async function takeRedirect(){
+  if(!START_HASH||!/access_token|error/.test(START_HASH))return false;
+  const h=new URLSearchParams(START_HASH.slice(1));
+  let st=null;try{st=localStorage.getItem('bsmemo-oauth');localStorage.removeItem('bsmemo-oauth')}catch(e){}
+  if(!st||h.get('state')!==st)return false;
+  if(h.get('error')){if(/interaction_required|login_required|consent_required/.test(h.get('error'))){connect(false);return true}toast('Googleへの接続が取り消されました');return false}
+  setMeta('token',{v:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000-60000});setMeta('syncErr',undefined);
+  try{const r=await fetch(API+'oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+meta.token.v}});if(r.ok){const u=await r.json();if(u.email)setMeta('email',String(u.email).slice(0,120))}}catch(e){}
+  return true;
+}
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+meta.token.v,...(opt.headers||{})}});
+  if(!r.ok){const e=new Error('drive '+r.status);e.status=r.status;throw e}return r;
+}
+async function listRemote(){
+  const out={};let pt='';
+  do{const r=await(await api(`drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,appProperties)${pt?'&pageToken='+encodeURIComponent(pt):''}`)).json();
+    for(const f of r.files||[]){const m=/^memo-([A-Za-z0-9_-]{1,40})\.json$/.exec(f.name||'');if(!m)continue;const u=+(f.appProperties&&f.appProperties.u)||0;if(!out[m[1]]||u>out[m[1]].u)out[m[1]]={id:f.id,u}}
+    pt=r.nextPageToken||'';}while(pt);
+  return out;
+}
+function multipart(metaObj,data){const b='bsmemo'+Math.random().toString(36).slice(2);
+  return {headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metaObj)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${b}--`}}
+async function upload(m,remote){
+  const data=clean(m),props={appProperties:{u:String(data.updatedAt)}};
+  if(remote){await api(`upload/drive/v3/files/${encodeURIComponent(remote.id)}?uploadType=multipart&fields=id`,{method:'PATCH',...multipart(props,data)});return remote.id}
+  const r=await(await api('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',...multipart({name:`memo-${data.id}.json`,parents:['appDataFolder'],...props},data)})).json();return r.id;
+}
+async function sync(){
+  if(syncing||!clientId()||!navigator.onLine||!tokenOk()){chipState();return}
+  syncing=true;chipState();let down=0,up=0;
+  try{
+    const remote=await listRemote();
+    for(const [id,r] of Object.entries(remote)){
+      const local=memos.find(m=>m.id===id);
+      if(!local||r.u>(local.updatedAt||0)){
+        const j=await(await api(`drive/v3/files/${encodeURIComponent(r.id)}?alt=media`)).json();
+        if(!okMemo(j)||j.id!==id)continue;const m=clean(j);m.updatedAt=Math.max(m.updatedAt,r.u);
+        const i=memos.findIndex(x=>x.id===id);if(i>=0)memos[i]=m;else memos.push(m);await put(m);down++;
+      }
+    }
+    for(const m of memos.slice()){const r=remote[m.id];if(!r||(m.updatedAt||0)>r.u){await upload(m,r);up++}}
+    setMeta('lastSync',Date.now());setMeta('syncErr',undefined);
+    if(down){renderList();if(cur&&$('#detail').classList.contains('on')){const c=memos.find(x=>x.id===cur.id);if(c&&!c.deleted){cur=c;fillDetail()}}}
+    renderRemind();
+  }catch(e){
+    if(e.status===401){setMeta('token',undefined)}else{setMeta('syncErr',String(e.status||'net'))}
+  }finally{syncing=false;chipState();if($('#settings').classList.contains('on'))renderSettings()}
+  return {down,up};
+}
+function soon(){clearTimeout(timer);timer=setTimeout(()=>{if(tokenOk())sync();else chipState()},1500)}
+$('#syncChip').addEventListener('click',async()=>{
+  const s=$('#syncChip').dataset.s;
+  if(s==='off'){go('settings');return}
+  if(s==='offline'){toast('ネットにつながると同期します');return}
+  if(!tokenOk()){connect(true);return}
+  setMeta('syncErr',undefined);const r=await sync();if(r)toast(`同期しました(受信${r.down}・送信${r.up})`);else if(meta.syncErr)toast('同期できませんでした');
+});
+addEventListener('online',()=>{chipState();soon()});addEventListener('offline',chipState);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chipState();if(tokenOk()&&(!meta.lastSync||Date.now()-meta.lastSync>60000))sync()}});
+
+/* ===== 設定画面 ===== */
+$('#openSet').addEventListener('click',()=>go('settings'));
+$('#setBack').addEventListener('click',()=>history.back());
+async function renderSettings(){
+  const st=$('#syncChip').dataset.s;
+  const label={off:'未接続',need:'接続済み(次回タップで再接続)',ok:'接続済み',syncing:'同期中',err:'エラー('+esc(meta.syncErr||'')+')',offline:'オフライン'}[st]||'—';
+  $('#syncStat').innerHTML=`<div><span>状態</span><b>${label}</b></div><div><span>アカウント</span><b>${meta.email?esc(meta.email):'—'}</b></div><div><span>最終同期</span><b>${meta.lastSync?longDate(new Date(meta.lastSync)):'—'}</b></div>`;
+  $('#syncBtns').innerHTML=!clientId()?`<button class="big main" id="sOpen">接続の設定を開く<small>最初にクライアントIDを入れます</small></button>`
+    :!meta.email&&!tokenOk()?`<button class="big main" id="sConn">Googleに接続する<small>同期に使うGoogleアカウントを選びます</small></button>`
+    :`<button class="big main" id="sNow">今すぐ同期<small>すべての端末と内容をそろえます</small></button><button class="big" id="sOff">接続を解除<small>この端末のメモは残ります</small></button>`;
+  const on=(id,f)=>{const b=$(id);if(b)b.addEventListener('click',f)};
+  on('#sOpen',()=>{$('#cfg').open=true;$('#cid').focus()});
+  on('#sConn',()=>connect(false));
+  on('#sNow',()=>$('#syncChip').click());
+  on('#sOff',()=>ask('Googleドライブとの接続を解除しますか?この端末のメモはそのまま残ります。','解除する',()=>{
+    const t=meta.token;if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t.v),{method:'POST'}).catch(()=>{});
+    ['token','email','lastSync','syncErr'].forEach(k=>setMeta(k,undefined));chipState();renderSettings();toast('接続を解除しました')}));
+  $('#cid').value=meta.clientId||BUILT_IN_CLIENT_ID;$('#ruri').textContent=redirectUri();
+  let used='—',kept='—';
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();used=(e.usage/1048576).toFixed(1)+' MB'}}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persisted)kept=(await navigator.storage.persisted())?'はい':'いいえ'}catch(e){}
+  const L=live();
+  $('#stat').innerHTML=`<div><span>メモ</span><b>${L.length} 件</b></div><div><span>写真</span><b>${L.reduce((a,m)=>a+m.photos.length,0)} 枚</b></div><div><span>使用容量</span><b>${used}</b></div><div><span>前回のバックアップ</span><b>${meta.lastBackup?longDate(new Date(meta.lastBackup)):'まだありません'}</b></div><div><span>自動削除から保護</span><b>${kept}</b></div>`;
+}
+$('#saveCid').addEventListener('click',()=>{
+  const v=$('#cid').value.trim();
+  if(v&&!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(v)){toast('クライアントIDの形が違うようです');return}
+  setMeta('clientId',v||undefined);chipState();renderSettings();toast(v?'保存しました。次に「Googleに接続する」を押します':'クリアしました');
+});
+$('#copyUri').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(redirectUri());toast('コピーしました')}catch(e){toast('長押しで選択してコピーしてください')}});
+
+/* ===== バックアップ ===== */
+function backupFile(){
+  const data=JSON.stringify({app:'bs-memo',version:1,exported:new Date().toISOString(),memos:live().map(clean)});
+  return {name:`BSメモ_バックアップ_${ymd(new Date())}.json`,blob:new Blob([data],{type:'application/json'})};
+}
+const done=()=>{setMeta('lastBackup',Date.now());renderSettings();renderRemind()};
+$('#expDl').addEventListener('click',()=>{
+  if(!live().length){toast('メモがまだありません');return}
+  const {name,blob}=backupFile(),u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done();toast('書き出しました');
+});
+$('#expShare').addEventListener('click',async()=>{
+  if(!live().length){toast('メモがまだありません');return}
+  const {name,blob}=backupFile(),file=new File([blob],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});done();toast('書き出しました')}else $('#expDl').click()}
+  catch(e){if(e&&e.name!=='AbortError')toast('送れませんでした。「ダウンロードに保存」をお使いください')}
+});
+$('#impFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let list;
+  try{const j=JSON.parse(await f.text());if(!/^(bs-memo|keiko-memo)$/.test(j.app)||!Array.isArray(j.memos))throw 0;list=j.memos.filter(okMemo).map(clean).filter(m=>!m.deleted)}
+  catch(err){toast('このファイルは読み込めません');return}
+  if(!list.length){toast('メモが入っていません');return}
+  const same=list.filter(m=>memos.some(x=>x.id===m.id&&!x.deleted)).length;
+  ask(`${list.length}件のメモを読み込みます。${same?`そのうち${same}件は今あるメモを上書きします。`:''}よろしいですか?`,'読み込む',async()=>{
+    for(const m of list){m.updatedAt=Date.now();const i=memos.findIndex(x=>x.id===m.id);if(i>=0)memos[i]=m;else memos.push(m);await put(m)}
+    persist();renderList();renderRemind();renderSettings();toast(list.length+'件を読み込みました');soon();
+  });
+});
+
+/* ===== 起動 ===== */
+(async()=>{
+  db=await openDB();
+  if(!db){toast('この端末では保存できません')}
+  meta=await getAll('meta');memos=(await getAll('memos')).filter(okMemo).map(clean);
+  renderList();renderRemind();chipState();
+  const back=await takeRedirect();
+  chipState();
+  if(tokenOk())sync().then(r=>{if(back&&r)toast(`Googleドライブと同期しました(受信${r.down}・送信${r.up})`)});
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
